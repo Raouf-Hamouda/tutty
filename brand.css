@@ -1,0 +1,17 @@
+/* Tutty : noir, blanc, un vert. Une seule police, Inter (base de Tutty Sans). */
+@font-face{font-family:"Tutty Sans";src:url(fonts/Inter.ttf);font-weight:100 900}
+:root{--bg:#efefef;--grid:#d9d9d9;--acc:#0E9F4D;--ink:#0a0a0a}
+html,body{font-family:"Tutty Sans","Helvetica Neue",Helvetica,Arial,sans-serif}
+.card{border-radius:0;border-color:#0a0a0a;box-shadow:none}
+.card img.strip{border-radius:0}
+.card .t{font-weight:600;color:#0a0a0a}
+.card .b a{color:#6b6b6b}
+.card.frame{background:#fff;border:0}
+.card.frame .t{color:#0a0a0a;font-weight:600;font-size:min(calc(13px/var(--z,1)),90px)}
+.card.note{background:#fff;border:1px solid #0a0a0a;box-shadow:none;transform:none;border-radius:0}
+.card.note .b{font-family:"Tutty Sans","Helvetica Neue",Helvetica,Arial,sans-serif;color:#0a0a0a;font-weight:400;line-height:1.35;font-size:clamp(12px,5cqw,40px);padding:1em 1.1em 1.1em}
+.card.note.cle,.card.note.hero{background:#0a0a0a}
+.card.note.cle .b{color:#fff;font-weight:500}
+.card.note.hero .b{color:#fff;font-weight:600;font-size:clamp(14px,4.4cqw,120px);line-height:1.08;letter-spacing:-.02em;padding:.9em 1em 1em}
+.card.note.cle .b a,.card.note.hero .b a{color:#b5b5b5}
+#navlist button.on{background:#000;color:#fff}

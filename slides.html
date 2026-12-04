@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tutty · Présentation</title>
+<style>
+@font-face{font-family:"Tutty Sans";src:url(fonts/Inter.ttf);font-weight:100 900}
+:root{--acc:#0E9F4D;--ink:#0a0a0a;--grey:#6b6b6b;--line:#e2e2e2;--bg:#efefef}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Tutty Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer}
+button:hover{border-color:#bdbdbd}
+button:focus-visible,.th:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#app{display:grid;grid-template-columns:188px 1fr;grid-template-rows:52px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 14px;background:#fff;border-bottom:1px solid var(--line);min-width:0}
+header svg{height:18px;flex:none}
+header .ttl{font-size:13px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+header .n{font-size:13px;color:var(--grey);font-variant-numeric:tabular-nums;white-space:nowrap}
+#strip{overflow-y:auto;overflow-x:hidden;padding:12px 12px 40px;background:#fafafa;border-right:1px solid var(--line)}
+.th{display:grid;grid-template-columns:20px 1fr;gap:6px;margin-bottom:10px;cursor:pointer;border-radius:6px}
+.th span{font-size:11px;color:var(--grey);text-align:right;padding-top:2px;font-variant-numeric:tabular-nums}
+.th img{width:100%;display:block;background:#fff;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+.th.on img{box-shadow:0 0 0 2px var(--acc)}
+.th.on span{color:#0A6B34;font-weight:600}
+.th.drag{opacity:.35}
+.th.over img{box-shadow:0 -3px 0 0 var(--acc),0 0 0 1px var(--line)}
+#stage{position:relative;overflow:auto;display:grid;place-items:center;padding:22px}
+#stage img{max-height:100%;max-width:100%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 36px rgba(0,0,0,.10);cursor:zoom-in}
+#stage{grid-template:minmax(0,1fr)/minmax(0,1fr)}#stage img{place-self:center}
+#stage.wide{display:block}
+#stage.wide img{max-height:none;width:min(100%,1100px);margin:0 auto;display:block;cursor:zoom-out}
+#empty{color:var(--grey);font-size:14px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .18s}
+#toast.on{opacity:1}
+/* présentation */
+body.show #app{grid-template-columns:1fr;grid-template-rows:1fr}
+body.show header,body.show #strip{display:none}
+body.show{background:#0a0a0a}
+body.show #stage{padding:0;background:#0a0a0a}
+body.show #stage img{box-shadow:none;cursor:pointer}
+body.show #stage.wide img{cursor:pointer}
+#hud{display:none;position:fixed;right:16px;bottom:12px;color:#8a8a8a;font-size:12px;font-variant-numeric:tabular-nums}
+body.show #hud{display:block}
+@media(max-width:700px){#app{grid-template-columns:92px 1fr}.th{grid-template-columns:1fr}.th span{display:none}header .ttl{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+<div id="app">
+  <header>
+    <svg viewBox="0 0 250 120" aria-label="tutty"><path d="M22 34 V92 L78 62 L34 38" fill="none" stroke="#0a0a0a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><text x="100" y="92" font-family="Tutty Sans" font-weight="500" font-size="78" letter-spacing="-1">tutty</text></svg>
+    <div class="ttl" id="ttl"></div>
+    <div class="n" id="n"></div>
+    <button id="del" title="Retirer cette page (touche Suppr)">Retirer</button>
+    <button id="undo" title="Annuler (Cmd Z)">Annuler</button>
+    <button id="all" title="Remettre toutes les pages, dans l'ordre du livret">Tout remettre</button>
+    <button class="go" id="play" title="Présenter (touche F)">Présenter</button>
+  </header>
+  <nav id="strip" aria-label="Pages"></nav>
+  <main id="stage"><img id="big" src="slides/a.svg" alt=""><div id="empty" hidden>Aucune page. « Tout remettre » les rétablit.</div></main>
+</div>
+<div id="hud"></div><div id="toast"></div>
+<script src="data.js"></script>
+<script>
+const ALL=SEED.filter(c=>c.type==='image'&&/^(slides|slides_v1)\//.test(c.src||'')).map(c=>({src:c.src,title:c.title,ar:c.ar}));
+const T=Object.fromEntries(ALL.map(p=>[p.src,p.title])),AR=Object.fromEntries(ALL.map(p=>[p.src,p.ar]));
+const KEY='tutty_slides_v2',$=s=>document.querySelector(s);
+let S;try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+if(!S||!Array.isArray(S.list)){const a=ALL.map(p=>p.src),c='slides_v1/01_couverture.svg';S={list:a.includes(c)?[c,...a.filter(x=>x!==c)]:a,i:0,seen:a};}
+{const nn=x=>x.replace(/^slides\/\d\d_/,'slides/');S.list=S.list.map(nn);S.seen=S.seen.map(nn);}
+S.list=S.list.filter(s=>T[s]);                                   // une page qui n'existe plus sort
+for(const p of ALL)if(!S.seen.includes(p.src)){S.seen.push(p.src);S.list.push(p.src);}   // une page nouvelle entre à la fin
+let hist=[];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),1600);};
+const keep=()=>{hist.push(JSON.stringify(S.list));if(hist.length>50)hist.shift();};
+function strip(){const el=$('#strip');el.innerHTML='';
+  S.list.forEach((src,k)=>{const d=document.createElement('div');d.className='th';d.tabIndex=0;d.draggable=true;d.dataset.k=k;
+    d.innerHTML=`<span>${k+1}</span><img loading="lazy" style="aspect-ratio:${AR[src]}" src="${src}" alt="${T[src]}">`;
+    d.onclick=()=>go(k);d.onkeydown=e=>{if(e.key==='Enter')go(k);};
+    d.ondragstart=e=>{e.dataTransfer.setData('text/plain',k);d.classList.add('drag');};
+    d.ondragend=()=>d.classList.remove('drag');
+    d.ondragover=e=>{e.preventDefault();d.classList.add('over');};d.ondragleave=()=>d.classList.remove('over');
+    d.ondrop=e=>{e.preventDefault();const a=+e.dataTransfer.getData('text/plain'),b=k;if(a===b)return;keep();
+      const cur=S.list[S.i],m=S.list.splice(a,1)[0];S.list.splice(a<b?b-1:b,0,m);S.i=S.list.indexOf(cur);save();strip();show();};
+    el.appendChild(d);});}
+function show(){const n=S.list.length;S.i=Math.max(0,Math.min(S.i,n-1));const src=S.list[S.i];
+  $('#big').hidden=!n;$('#empty').hidden=!!n;if(n){$('#big').style.aspectRatio=AR[src];$('#big').src=src;$('#big').alt=T[src];}
+  $('#ttl').textContent=n?T[src].replace(/^\d+ · /,''):'';$('#n').textContent=n?`${S.i+1} / ${n}`:'';$('#hud').textContent=n?`${S.i+1} / ${n}`:'';
+  document.querySelectorAll('.th').forEach((d,k)=>d.classList.toggle('on',k===S.i));
+  const on=document.querySelector('.th.on');if(on)on.scrollIntoView({block:'nearest'});$('#stage').scrollTop=0;save();}
+const go=k=>{S.i=k;show();};
+const step=d=>{if(S.i+d>=0&&S.i+d<S.list.length)go(S.i+d);};
+function del(){if(!S.list.length)return;keep();S.list.splice(S.i,1);save();strip();show();toast('Page retirée. Cmd Z pour annuler.');}
+function undo(){if(!hist.length)return toast('Rien à annuler');S.list=JSON.parse(hist.pop());strip();show();}
+function play(on){document.body.classList.toggle('show',on);$('#stage').classList.remove('wide');
+  if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+  if(!on&&document.fullscreenElement)document.exitFullscreen();}
+$('#del').onclick=del;$('#undo').onclick=undo;$('#play').onclick=()=>play(true);
+$('#all').onclick=()=>{keep();S.list=ALL.map(p=>p.src);S.i=0;strip();show();toast('Toutes les pages sont revenues');};
+$('#big').onclick=()=>{if(document.body.classList.contains('show'))step(1);else $('#stage').classList.toggle('wide');};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('show');});
+addEventListener('keydown',e=>{const k=e.key;
+  if((e.metaKey||e.ctrlKey)&&k==='z'){e.preventDefault();return undo();}
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(['ArrowRight','ArrowDown','PageDown',' '].includes(k)){e.preventDefault();step(1);}
+  else if(['ArrowLeft','ArrowUp','PageUp'].includes(k)){e.preventDefault();step(-1);}
+  else if(k==='Home')go(0);else if(k==='End')go(S.list.length-1);
+  else if(k==='f'||k==='F')play(!document.body.classList.contains('show'));
+  else if(k==='z'||k==='Z')$('#stage').classList.toggle('wide');
+  else if(k==='Escape')play(false);
+  else if((k==='Delete'||k==='Backspace')&&!document.body.classList.contains('show'))del();});
+strip();show();
+</script>
+</html>
