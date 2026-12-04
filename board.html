@@ -63,6 +63,7 @@ button{border:0;background:transparent;font:inherit;cursor:pointer;color:var(--i
 .card.frame .t{pointer-events:auto;position:absolute;left:0;bottom:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;margin-bottom:calc(4px/var(--z,1));white-space:nowrap;font-size:calc(12px/var(--z,1));line-height:1.2;padding:0;color:#555;letter-spacing:.04em;text-transform:uppercase;cursor:move;display:inline-block}
 .card.frame.sel .t{color:var(--acc)}
 .card.frame.sel{outline:calc(2px/var(--z)) solid var(--acc)}
+.card.note.manif{background:#fff;border:1px solid var(--line);transform:none;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px -8px rgba(0,0,0,.12)}.card.note.manif .b{font:700 4.2cqw/1.4 "Tutty Sans","Inter",system-ui,sans-serif;color:#0a0a0a;padding:6cqw 7cqw;letter-spacing:-.01em}
 .card.type .b{background:#111;color:#fff;font:italic 700 11.5cqw/1.1 "Eurostile BQ","eurostile-extended-black-italic","Microgramma D Extended","Eurostile",sans-serif;text-transform:uppercase;letter-spacing:.02em;padding:.5em;border-radius:0 0 calc(6px/var(--z,1)) calc(6px/var(--z,1))}
 .card video,.card audio{display:block;width:100%;pointer-events:auto}
 .card.video video{aspect-ratio:16/9;height:auto;object-fit:cover;border-radius:calc(6px/var(--z,1)) calc(6px/var(--z,1)) 0 0;background:#000}
@@ -121,7 +122,7 @@ button{border:0;background:transparent;font:inherit;cursor:pointer;color:var(--i
 </div>
 <div id="ctx"></div>
 <div id="toast"></div>
-<script src="data.js?v=24"></script><script src="layout.js?v=2"></script>
+<script src="data.js?v=25"></script><script src="layout.js?v=4"></script>
 <script>
 const KEY='tutty_identite_v2';const DBKEY='tutty_identite_boards_v2';
 const $=s=>document.querySelector(s);
